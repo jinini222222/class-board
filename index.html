@@ -2382,10 +2382,19 @@ let lastCntKey=null;
 function cntBeep(key){
   if(key===lastCntKey)return;lastCntKey=key;
   if(!soundOn||!actx||actx.state!=='running'||!master)return;
+  /* 라디오 정각 알림처럼 맑고 짧은 '삐' */
   const t=actx.currentTime+.02,o=actx.createOscillator(),g=actx.createGain();
-  o.type='square';o.frequency.value=880;
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09,t+.01);g.gain.setValueAtTime(.09,t+.38);g.gain.linearRampToValueAtTime(0,t+.42);
-  o.connect(g).connect(sbus('cnt'));o.start(t);o.stop(t+.45);
+  o.type='sine';o.frequency.value=1000;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+.008);g.gain.setValueAtTime(.3,t+.16);g.gain.linearRampToValueAtTime(0,t+.19);
+  o.connect(g).connect(sbus('cnt'));o.start(t);o.stop(t+.22);
+}
+/* 수업 시작 순간: 한 옥타브 높은 '띵-' 길게 */
+function cntDing(){
+  if(!soundOn||!actx||actx.state!=='running'||!master)return;
+  const t=actx.currentTime+.02,out=actx.createGain();out.connect(sbus('cnt'));
+  [[2000,.3],[4000,.06]].forEach(([f,v])=>{const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=f;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.setValueAtTime(v,t+.25);g.gain.exponentialRampToValueAtTime(.0005,t+1.6);
+    o.connect(g).connect(out);o.start(t);o.stop(t+1.65)});
 }
 function beep(){
   if(!soundOn||!actx)return;
@@ -2510,7 +2519,7 @@ function sbus(k){
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)set(false)});
   const play={chime:()=>chime(),tick:()=>{const k='pv'+Date.now();tickTock(k);setTimeout(()=>tickTock(k+'b'),1000)},
     music:()=>{if($('clean-btn').classList.contains('running'))return;music.start();setTimeout(()=>{if(!$('clean-btn').classList.contains('running'))music.stop()},4000)},
-    beep:()=>beep(),siren:()=>siren(),cnt:()=>{const k='pv'+Date.now();cntBeep(k);setTimeout(()=>cntBeep(k+'b'),1000)},fx:()=>fanfare()};
+    beep:()=>beep(),siren:()=>siren(),cnt:()=>{const k='pv'+Date.now();[0,1,2].forEach(i=>setTimeout(()=>cntBeep(k+i),i*1000));setTimeout(cntDing,3000)},fx:()=>fanfare()};
   panel.querySelector('.snd-rows').innerHTML=SND.map(([k,l])=>`<div class="snd-row"><span class="snd-l">${l}</span><input type="range" min="0" max="100" step="5" id="snd-${k}" aria-label="${l} 크기" value="${S.vols[k]}"><span class="snd-v" id="snd-v-${k}">${S.vols[k]}</span><button type="button" class="snd-try" data-k="${k}" aria-label="${l} 들어보기">▶ 들어보기</button></div>`).join('');
   SND.forEach(([k])=>{const r=$('snd-'+k);
     r.addEventListener('input',()=>{S.vols[k]=+r.value;$('snd-v-'+k).textContent=r.value;if(sbuses[k])sbuses[k].gain.setTargetAtTime(catGain(k),actx.currentTime,.03)});
@@ -2557,6 +2566,8 @@ function tick(){
     else{state='오늘 수업 끝!';sub='모두 수고했어요'}
   }
   $('clock').classList.toggle('warn',warn);
+  /* 10초 카운트가 끝나고 수업이 막 시작되면 '띵-' */
+  if(!last10&&hurrySet.has('bell')){const c=rows.find(r=>r.kind==='class'&&t>=r.a&&t-r.a<3);if(c)cntDing()}
   hurry('bell',last10,true);
   setH('state',state);setH('sub',sub);
   if(m!==lastMin){lastMin=m;highlight()}
