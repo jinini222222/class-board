@@ -1429,7 +1429,7 @@ $('note-clear').addEventListener('click',()=>{
   if(S.tmMin!=null){mi.value=S.tmMin;se.value=String(S.tmSec||0).padStart(2,'0')}
   const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
   const view=v=>{['setup','run','done'].forEach(k=>$('t-'+k).hidden=k!==v);pop.classList.toggle('done',v==='done')};
-  const idle=()=>{clearInterval(iv);iv=null;hurry('timer',false);btn.classList.remove('running');lbl.textContent='타이머'};
+  const idle=()=>{clearInterval(iv);iv=null;tickCancel();hurry('timer',false);btn.classList.remove('running');lbl.textContent='타이머'};
   /* frac: 남은 비율(1→0). 위 모래는 줄고 아래 모래는 쌓여요 */
   function sand(frac){
     const yt=90-frac*66,yb=158-(1-frac)*62;
@@ -1440,11 +1440,12 @@ $('note-clear').addEventListener('click',()=>{
   function step(){
     const ms=Math.max(0,end-Date.now()),s=Math.ceil(ms/1000);
     $('t-time').textContent=fmt(s);lbl.textContent='타이머 '+fmt(s);hurry('timer',ms>0&&s<=10);
-    if(ms>0)tickTock('tm'+s); /* 타이머가 도는 동안 째깍째깍 */
+    /* 타이머가 도는 동안 째깍째깍: 다음 초의 소리를 미리 정확한 시각에 예약해요 */
+    if(ms>1000)tickTock('tm'+(s-1)+':'+end,end-(s-1)*1000);
     sand(total?ms/(total*1000):0);
     if(ms<=0){idle();view('done');pop.hidden=false;pop.style.zIndex=999;beep()}
   }
-  function run(){paused=false;hgEl.classList.remove('paused');$('t-pause').textContent='잠깐 멈춤';view('run');btn.classList.add('running');clearInterval(iv);iv=setInterval(step,200);step()}
+  function run(){tickCancel();if(end-Date.now()>50)tickTock('tm-start:'+end,Date.now());paused=false;hgEl.classList.remove('paused');$('t-pause').textContent='잠깐 멈춤';view('run');btn.classList.add('running');clearInterval(iv);iv=setInterval(step,200);step()}
   function start(){end=Date.now()+total*1000;run()}
   btn.addEventListener('click',()=>{pop.hidden=!pop.hidden;if(!pop.hidden){bump();if(!iv&&!paused&&$('t-done').hidden){view('setup');mi.select()}}});
   $('tp-x').addEventListener('click',()=>{pop.hidden=true;if(!$('t-done').hidden)view('setup')});
@@ -1459,7 +1460,7 @@ $('note-clear').addEventListener('click',()=>{
   });
   $('t-pause').addEventListener('click',()=>{
     if(paused){end=Date.now()+left;run();return}
-    left=end-Date.now();clearInterval(iv);iv=null;paused=true;hurry('timer',false);hgEl.classList.add('paused');$('t-pause').textContent='다시 시작';
+    left=end-Date.now();clearInterval(iv);iv=null;tickCancel();paused=true;hurry('timer',false);hgEl.classList.add('paused');$('t-pause').textContent='다시 시작';
   });
   $('t-reset').addEventListener('click',()=>{paused=false;idle();view('setup')});
   /* 중간에 끝내기: 타이머를 멈추고 창을 닫아요 (게시판에 붙여 둔 타이머는 처음 화면으로) */
@@ -2360,21 +2361,27 @@ function hurry(key,on,quiet){
 /* 타이머·청소 끝 신호: 작은 소리로 '샐 샐 샐-' 두 번 */
 /* 쉬는 시간 째깍째깍: 타이머 초침처럼 0.5초마다 '째(높게)-깍(낮게)' 번갈아 */
 let lastTickT=-1,tickBuf=null;
-function tickTock(t){
-  if(t===lastTickT||!soundOn||!actx||actx.state!=='running'||!master)return;
-  lastTickT=t;
+/* wallMs: 이 '째깍'이 울려야 할 정확한 시각(Date.now 기준). 미리 예약해서 박자가 밀리지 않게 해요 */
+let tickNodes=[];const tickKeys=[];
+function tickCancel(){tickNodes.forEach(n=>{try{n.stop()}catch(e){}});tickNodes=[]}
+function tickTock(t,wallMs){
+  if(tickKeys.includes(t)||!soundOn||!actx||actx.state!=='running'||!master)return;
+  tickKeys.push(t);if(tickKeys.length>12)tickKeys.shift();
+  const now=actx.currentTime;tickNodes=tickNodes.filter(n=>n._end>now);
   if(!tickBuf){const n=Math.floor(actx.sampleRate*.02);tickBuf=actx.createBuffer(1,n,actx.sampleRate);const d=tickBuf.getChannelData(0);
     for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(actx.sampleRate*.0015))}
   const one=(at,hi)=>{
     /* 딱 하는 첫소리 */
     const s1=actx.createBufferSource(),f1=actx.createBiquadFilter(),g1=actx.createGain();
-    s1.buffer=tickBuf;f1.type='bandpass';f1.frequency.value=2200;f1.Q.value=1.5;g1.gain.value=.07;s1.connect(f1).connect(g1).connect(sbus('tick'));s1.start(at);
+    s1.buffer=tickBuf;f1.type='bandpass';f1.frequency.value=2200;f1.Q.value=1.5;g1.gain.value=.07;s1.connect(f1).connect(g1).connect(sbus('tick'));s1.start(at);s1._end=at+.05;tickNodes.push(s1);
     /* 나무토막 같은 울림 */
     const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.setValueAtTime(hi?2100:1500,at);o.frequency.exponentialRampToValueAtTime(hi?1700:1200,at+.04);
     g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(.025,at+.002);g.gain.exponentialRampToValueAtTime(.0005,at+.06);
-    o.connect(g).connect(sbus('tick'));o.start(at);o.stop(at+.07);
+    o.connect(g).connect(sbus('tick'));o.start(at);o.stop(at+.07);o._end=at+.07;tickNodes.push(o);
   };
-  const at=actx.currentTime+.01;one(at,true);one(at+.5,false);
+  let at=now+.01;
+  if(wallMs!=null){at=now+(wallMs-Date.now())/1000;if(at<now+.005)at=now+.005}
+  one(at,true);one(at+.5,false);
 }
 
 /* 수업 10초 전: 1초마다 '삐-' 한 번 */
@@ -2560,7 +2567,7 @@ function tick(){
       const k=now.toDateString()+next.id;if(lastWarnKey!==k){lastWarnKey=k;if(left>=45)chime()}
       if(left>0&&left<=10){last10=true;cntBeep(k+':'+left)}
     }
-    else if(cur&&cur.kind==='break'&&next){state='화장실 다녀오기<br>물 마시기';sub=`쉬는 시간 · ${next.name}까지 <span class="left">${fmtLeft(left)}</span>`;tickTock(t)}
+    else if(cur&&cur.kind==='break'&&next){state='화장실 다녀오기<br>물 마시기';sub=`쉬는 시간 · ${next.name}까지 <span class="left">${fmtLeft(left)}</span>`;if(left>61)tickTock('bk'+(t+1),Math.floor(Date.now()/1000)*1000+1000)}
     else if(cur&&cur.kind==='lunch'){state='점심 시간';sub=next?`${next.name}까지 <span class="left">${fmtLeft(left)}</span>`:'맛있게 먹어요'}
     else if(next){state=t<classes[0].a?'아침 시간<span class="state-add">조용히 수업을 준비해요</span>':'잠깐 쉬어요';sub=`${next.name}까지 <span class="left">${fmtLeft(left)}</span>`}
     else{state='오늘 수업 끝!';sub='모두 수고했어요'}
