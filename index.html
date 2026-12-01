@@ -460,6 +460,54 @@ body.bg-dark .title,body.bg-dark .title input{color:#fff}
 #at-pop .qp-body{flex:1;min-height:0}
 /* ----- 선생님의 인내심 ----- */
 .pt-btn{background:#e2f1fc}
+/* ----- 목소리 단계 ----- */
+.vl-btn{background:#fff1d6}
+#vl-pop{width:min(780px,calc(100vw - 32px));height:min(calc(100vh - 100px),820px);left:max(16px,calc(50vw - 390px))}
+#vl-pop .qp-head{background:#fff1d6}
+#vl-pop .qp-head b{color:#a3620a}
+#vl-pop .qp-body{flex:1;min-height:0;gap:1.4cqh;padding:14px 20px 16px;overflow:hidden;container-type:size}
+.vl-tabs{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.vl-tab{border:3px solid var(--line);border-radius:16px;background:var(--paper);cursor:pointer;padding:.35em .2em;font-family:var(--f-display);font-size:clamp(14px,4cqh,26px);line-height:1.15;color:var(--ink)}
+.vl-tab small{display:block;font-family:var(--f-body,inherit);font-size:.62em;color:var(--soft)}
+.vl-tab[aria-selected="true"]{border-color:var(--c);background:var(--cl);box-shadow:0 4px 0 var(--c)}
+.vl-big{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:4cqw;border-radius:24px;background:var(--cl);border:4px solid var(--c);padding:1cqh 3cqw;transition:background .3s}
+.vl-num{flex:none;width:min(30cqh,26cqw);aspect-ratio:1;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-family:var(--f-display);font-size:min(22cqh,19cqw);line-height:1;box-shadow:0 6px 0 rgba(59,53,80,.18)}
+.vl-txt{min-width:0;display:flex;flex-direction:column;gap:1cqh}
+.vl-emo{font-size:min(9cqh,8cqw);line-height:1}
+.vl-name{font-family:var(--f-display);font-size:min(11cqh,9cqw);line-height:1.05;color:var(--ink)}
+.vl-desc{font-size:min(4.6cqh,3.6cqw);line-height:1.35;color:var(--ink);text-wrap:balance}
+.vl-meter{flex:none;position:relative;height:clamp(22px,6cqh,44px);border-radius:999px;background:#eef0f4;border:3px solid var(--ink);overflow:hidden}
+.vl-fill{position:absolute;inset:0 auto 0 0;width:0;background:#6cc98a;transition:width .08s linear,background .2s}
+.vl-meter.over .vl-fill{background:#f0475e}
+.vl-lim{position:absolute;top:-3px;bottom:-3px;width:4px;margin-left:-2px;background:var(--ink)}
+.vl-lim::after{content:'여기까지';position:absolute;top:50%;left:8px;transform:translateY(-50%);font-size:clamp(11px,2.6cqh,15px);color:var(--ink);white-space:nowrap;font-weight:700}
+.vl-meter.off .vl-fill{width:0!important}
+.vl-ctl{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;font-size:clamp(13px,2.6cqh,16px)}
+.vl-mic{border:3px solid var(--ink);border-radius:999px;background:#ffd27a;padding:4px 16px;cursor:pointer;font-family:var(--f-display);font-size:clamp(14px,3cqh,20px);color:var(--ink);box-shadow:0 3px 0 var(--ink)}
+.vl-mic[aria-pressed="true"]{background:#f0475e;color:#fff}
+.vl-ctl label{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.vl-ctl input[type=range]{width:clamp(90px,16cqw,170px)}
+.vl-ctl output{min-width:2.2em;font-weight:700}
+.vl-msg{flex:none;font-size:clamp(12px,2.4cqh,15px);color:var(--soft);min-height:1.3em}
+.vl-msg.bad{color:#d92b45}
+@container (max-height:300px){#vl-pop .vl-ctl label{display:none}}
+@container (max-height:430px){#vl-pop .vl-desc{display:none}}
+#vl-pop.docked .vl-ctl{gap:4px 12px;font-size:clamp(11px,4cqh,15px)}
+#vl-pop.docked .qp-body{padding:8px 10px;gap:6px}
+#vl-pop.docked .vl-tab small{display:none}
+#vl-pop.docked .vl-big{min-height:42%;border-width:3px;border-radius:16px}
+#vl-pop.docked .vl-tab{font-size:clamp(12px,5cqh,22px);border-width:2px;border-radius:10px}
+#vl-pop.docked .vl-tabs{gap:5px}
+#vl-pop.docked .vl-meter{height:clamp(14px,6cqh,34px);border-width:2px}
+#vl-pop.docked .vl-lim::after{display:none}
+#vl-pop.docked .vl-msg{display:none}
+#vl-pop.docked .vl-mic{font-size:clamp(12px,4.5cqh,18px);padding:2px 12px;border-width:2px}
+.vl-warn{position:fixed;left:50%;top:50%;z-index:4300;transform:translate(-50%,-50%);background:#fff;border:6px solid #f0475e;border-radius:32px;padding:3vh 4vw;box-shadow:0 10px 0 #b8283c,0 30px 80px rgba(0,0,0,.3);
+  text-align:center;font-family:var(--f-display);color:#e8203d;pointer-events:none;animation:vlshake .5s ease-in-out 2}
+.vl-warn b{display:block;font-weight:400;font-size:min(9vw,110px);line-height:1.1}
+.vl-warn span{display:block;margin-top:1vh;font-size:min(3.4vw,40px);color:var(--ink)}
+@keyframes vlshake{0%,100%{transform:translate(-50%,-50%)}20%{transform:translate(-52%,-50%) rotate(-2deg)}40%{transform:translate(-48%,-50%) rotate(2deg)}60%{transform:translate(-51%,-50%)}80%{transform:translate(-49%,-50%)}}
+@media (prefers-reduced-motion:reduce){.vl-warn{animation:none}}
 #pt-pop{width:min(620px,calc(100vw - 32px));height:min(calc(100vh - 100px),860px);left:max(16px,calc(50vw - 310px))}
 #pt-pop .qp-head{background:#e2f1fc}
 #pt-pop .qp-head b{color:#2c6fa3}
@@ -697,6 +745,7 @@ body.hurry-clean #cp-time,body.hurry-timer #t-time{color:#e8203d;animation:hurry
         <button class="btn sv-btn" id="sv-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2" fill="#fff7cf" stroke="#3b3550" stroke-width="1.5"/><path d="M12 17v3M8 21h8" stroke="#3b3550" stroke-width="1.5" stroke-linecap="round"/><path d="M8.5 9.5l2 2 4-4" fill="none" stroke="#e8203d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17" cy="13" r="1.2" fill="#ffb361"/><circle cx="6.5" cy="13.5" r="1" fill="#5aa9e6"/></svg>자리 뽑기</button>
         <button class="btn at-btn" id="at-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="4" width="15" height="17" rx="2.5" fill="#dff5f2" stroke="#3b3550" stroke-width="1.5"/><rect x="8.5" y="2.5" width="7" height="3.5" rx="1.2" fill="#fff" stroke="#3b3550" stroke-width="1.3"/><path d="M8 12.5l2.5 2.5 5-5" fill="none" stroke="#1f9e8f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>출결 체크</button>
         <button class="btn pt-btn" id="pt-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12M7.5 3v15a3 3 0 003 3h3a3 3 0 003-3V3" fill="none" stroke="#3b3550" stroke-width="1.6" stroke-linecap="round"/><path d="M8.3 11h7.4v7a2.2 2.2 0 01-2.2 2.2h-3a2.2 2.2 0 01-2.2-2.2z" fill="#5ab4ec"/><path d="M10 7h2M10 9.5h1.5" stroke="#3b3550" stroke-width="1.2" stroke-linecap="round"/></svg>인내심</button>
+        <button class="btn vl-btn" id="vl-btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="#ffd27a" stroke="#3b3550" stroke-width="1.6"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21M8.5 21h7" fill="none" stroke="#3b3550" stroke-width="1.6" stroke-linecap="round"/></svg>목소리 단계</button>
       </div>
     </div>
     <div class="tb-live" id="tb-live"></div>
@@ -885,6 +934,23 @@ body.hurry-clean #cp-time,body.hurry-timer #t-time{color:#e8203d;animation:hurry
   <div class="ed-acts"><button type="button" id="ed-reset">처음 모양으로</button><button type="button" id="ed-cancel">취소</button><button type="button" class="ed-save" id="ed-save">이대로 저장</button></div>
 </div>
 
+<div class="qr-pop" id="vl-pop" role="dialog" aria-label="목소리 단계" hidden>
+  <div class="qp-head"><b><svg viewBox="0 0 24 24" aria-hidden="true" style="width:34px;height:34px"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="#ffd27a" stroke="#3b3550" stroke-width="1.6"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21M8.5 21h7" fill="none" stroke="#3b3550" stroke-width="1.6" stroke-linecap="round"/></svg>목소리 단계</b><button class="cp-x" id="vl-x" type="button" aria-label="목소리 단계 창 닫기">✕</button></div>
+  <div class="qp-body">
+    <div class="vl-tabs" role="tablist" id="vl-tabs"></div>
+    <div class="vl-big" id="vl-big"><div class="vl-num" id="vl-num">1</div>
+      <div class="vl-txt"><div class="vl-emo" id="vl-emo" aria-hidden="true"></div><div class="vl-name" id="vl-name"></div><div class="vl-desc" id="vl-desc"></div></div></div>
+    <div class="vl-meter off" id="vl-meter" aria-hidden="true"><div class="vl-fill" id="vl-fill"></div><div class="vl-lim" id="vl-lim"></div></div>
+    <div class="vl-ctl">
+      <button type="button" class="vl-mic" id="vl-mic" aria-pressed="false">🎤 마이크 켜기</button>
+      <label>민감도 <input type="range" id="vl-sens" min="1" max="10" step="1"><output id="vl-sens-o"></output></label>
+      <label>이 단계 허용 크기 <input type="range" id="vl-limit" min="5" max="100" step="1"><output id="vl-limit-o"></output></label>
+    </div>
+    <div class="vl-msg" id="vl-msg">마이크를 켜면 목소리 크기를 살펴봐요. 소리는 녹음하거나 저장하지 않아요.</div>
+  </div>
+</div>
+<div class="vl-warn" id="vl-warn" role="alert" hidden><b>목소리를 조절해 주세요!</b><span id="vl-warn-sub"></span></div>
+
 <div class="qr-pop" id="pt-pop" role="dialog" aria-label="선생님의 인내심" hidden>
   <div class="qp-head"><b><svg viewBox="0 0 24 24" aria-hidden="true" style="width:34px;height:34px"><path d="M6 3h12M7.5 3v15a3 3 0 003 3h3a3 3 0 003-3V3" fill="none" stroke="#3b3550" stroke-width="1.6" stroke-linecap="round"/><path d="M8.3 11h7.4v7a2.2 2.2 0 01-2.2 2.2h-3a2.2 2.2 0 01-2.2-2.2z" fill="#5ab4ec"/><path d="M10 7h2M10 9.5h1.5" stroke="#3b3550" stroke-width="1.2" stroke-linecap="round"/></svg>선생님의 인내심</b><button class="cp-x" id="pt-x" type="button" aria-label="인내심 창 닫기">✕</button></div>
   <div class="qp-body">
@@ -1022,7 +1088,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 </script>
 <script>
 /* 도구 창 순서: 페이지가 켜지자마자 쓰일 수 있어서 가장 먼저 만들어 둬요 */
-var POP_IDS=['clean-pop','timer-pop','notice-pop','qr-pop','km-pop','pk-pop','st-pop','at-pop','pt-pop'],popZ=1500;
+var POP_IDS=['clean-pop','timer-pop','notice-pop','qr-pop','km-pop','pk-pop','st-pop','at-pop','pt-pop','vl-pop'],popZ=1500;
+/* 게시판이 직접 소리를 내는 동안에는 목소리 경고를 쉬어요 (스피커 소리를 목소리로 착각하지 않게) */
+var sfxUntil=0;
 /* 문제가 생기면 화면 아래에 알려줘요 (다른 컴퓨터에서 원인을 찾기 쉽게) */
 (function(){
   let shown=false;
@@ -2125,11 +2193,119 @@ function fanfare(){if(!soundOn||!actx||actx.state!=='running'||!master)return;co
   setInterval(()=>{if(S.patience&&S.patience.d!==today()&&!drag)set(100)},20000);
 })();
 
+/* ----- 목소리 단계 (마이크로 목소리 크기 살피기) ----- */
+function vlBeep(){ /* 삐빅: 짧고 높은 소리 두 번 */
+  if(!soundOn||!actx||actx.state!=='running'||!master)return;
+  const t=actx.currentTime+.02;
+  [[0,1500],[.11,2000]].forEach(([d,f])=>{const o=actx.createOscillator(),g=actx.createGain();o.type='square';o.frequency.value=f;
+    g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.12,t+d+.006);g.gain.setValueAtTime(.12,t+d+.075);g.gain.linearRampToValueAtTime(0,t+d+.09);
+    o.connect(g).connect(sbus('vl'));o.start(t+d);o.stop(t+d+.1)});
+}
+(function(){
+  const STAGES=[
+    {name:'조용히',emo:'🤐',desc:'아무 소리 내지 않고 조용히 활동해요',c:'#7d8fb3',cl:'#eef1f8'},
+    {name:'소곤소곤',emo:'🤫',desc:'옆 친구만 들릴 정도로 소곤소곤 말해요',c:'#3fae6a',cl:'#e6f7ec'},
+    {name:'모둠 목소리',emo:'👫',desc:'모둠 친구들이 들릴 만큼만 말해요',c:'#e0a100',cl:'#fff6d6'},
+    {name:'발표 목소리',emo:'📢',desc:'앞에 나와 발표할 때, 모두가 들리게 또박또박 말해요',c:'#f07a2e',cl:'#ffeadb'}];
+  const DEF={stage:1,sens:5,lim:[15,35,60,85],on:false};
+  const V=()=>{if(!S.vl||typeof S.vl!=='object')S.vl={};const v=S.vl;
+    if(!(v.stage>=0&&v.stage<=3))v.stage=DEF.stage;if(!(v.sens>=1&&v.sens<=10))v.sens=DEF.sens;
+    if(!Array.isArray(v.lim)||v.lim.length!==4)v.lim=DEF.lim.slice();return v};
+  const pop=$('vl-pop'),tabs=$('vl-tabs'),big=$('vl-big'),meter=$('vl-meter'),fill=$('vl-fill'),lim=$('vl-lim'),
+        micBtn=$('vl-mic'),sens=$('vl-sens'),limit=$('vl-limit'),msgEl=$('vl-msg'),warnEl=$('vl-warn');
+  tabs.innerHTML=STAGES.map((st,i)=>`<button type="button" role="tab" class="vl-tab" data-i="${i}" style="--c:${st.c};--cl:${st.cl}">${i}단계<small>${st.name}</small></button>`).join('');
+  const msg=(t,bad)=>{msgEl.textContent=t;msgEl.classList.toggle('bad',!!bad)};
+  function render(){
+    const v=V(),st=STAGES[v.stage];
+    tabs.querySelectorAll('.vl-tab').forEach(b=>b.setAttribute('aria-selected',String(+b.dataset.i===v.stage)));
+    big.style.setProperty('--c',st.c);big.style.setProperty('--cl',st.cl);
+    $('vl-num').textContent=v.stage;$('vl-emo').textContent=st.emo;$('vl-name').textContent=v.stage+'단계 · '+st.name;$('vl-desc').textContent=st.desc;
+    sens.value=v.sens;$('vl-sens-o').textContent=v.sens;limit.value=v.lim[v.stage];$('vl-limit-o').textContent=v.lim[v.stage];
+    lim.style.left=v.lim[v.stage]+'%';
+  }
+  tabs.addEventListener('click',e=>{const b=e.target.closest('.vl-tab');if(!b)return;V().stage=+b.dataset.i;over=0;save();render()});
+  sens.addEventListener('input',()=>{V().sens=+sens.value;$('vl-sens-o').textContent=sens.value});
+  sens.addEventListener('change',save);
+  limit.addEventListener('input',()=>{const v=V();v.lim[v.stage]=+limit.value;$('vl-limit-o').textContent=limit.value;lim.style.left=limit.value+'%'});
+  limit.addEventListener('change',save);
+
+  /* 마이크 */
+  let stream=null,mctx=null,an=null,buf=null,iv=null,lvl=0,over=0,lastWarn=0,hideT=null;
+  async function micOn(auto){
+    if(stream)return true;
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){if(!auto)msg('이 화면에서는 마이크를 쓸 수 없어요. 크롬으로 깃허브 링크나 바탕화면 파일을 열어 주세요.',true);return false}
+    try{
+      stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    }catch(e){
+      stream=null;
+      if(!auto){
+        if(e&&e.name==='NotFoundError')msg('마이크를 찾을 수 없어요. 마이크(또는 마이크 달린 웹캠)를 연결해 주세요.',true);
+        else if(e&&(e.name==='NotAllowedError'||e.name==='SecurityError'))msg('마이크가 막혀 있어요. 주소창 왼쪽 자물쇠(또는 ⓘ)를 눌러 마이크를 [허용]으로 바꾼 뒤 다시 눌러 주세요.',true);
+        else msg('마이크를 켜지 못했어요. ('+((e&&e.name)||'알 수 없는 오류')+')',true);
+      }
+      return false;
+    }
+    try{
+      mctx=new(window.AudioContext||window.webkitAudioContext)();
+      const src=mctx.createMediaStreamSource(stream);an=mctx.createAnalyser();an.fftSize=2048;src.connect(an);
+      buf=new Float32Array(an.fftSize);
+    }catch(e){micOff();msg('마이크 소리를 읽지 못했어요.',true);return false}
+    stream.getAudioTracks().forEach(t=>t.addEventListener('ended',()=>{micOff();msg('마이크 연결이 끊겼어요. 다시 켜 주세요.',true)}));
+    lvl=0;over=0;iv=setInterval(step,50);
+    V().on=true;save();micBtn.setAttribute('aria-pressed','true');micBtn.textContent='🎤 마이크 끄기';meter.classList.remove('off');
+    msg(mctx.state==='running'?'목소리를 듣고 있어요. 막대가 검은 선(여기까지)을 넘으면 알려 줘요.':'화면을 한 번 눌러 주면 목소리를 듣기 시작해요.');
+    return true;
+  }
+  function micOff(keepWish){
+    clearInterval(iv);iv=null;
+    if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+    if(mctx){try{mctx.close()}catch(e){}mctx=null}
+    an=null;lvl=0;over=0;meter.classList.add('off');meter.classList.remove('over');fill.style.width='0';
+    micBtn.setAttribute('aria-pressed','false');micBtn.textContent='🎤 마이크 켜기';
+    if(!keepWish){V().on=false;save()}
+  }
+  function step(){
+    if(!an)return;
+    if(mctx&&mctx.state!=='running'){mctx.resume().catch(()=>{});return}
+    an.getFloatTimeDomainData(buf);
+    let sum=0;for(let i=0;i<buf.length;i++)sum+=buf[i]*buf[i];
+    const db=20*Math.log10(Math.sqrt(sum/buf.length)+1e-9),v=V();
+    /* -70dB→0, -10dB→100 에 민감도만큼 더하거나 빼요 (민감도 1칸 = 5) */
+    const raw=Math.max(0,Math.min(100,(db+70)/60*100+(v.sens-5)*5));
+    lvl=raw>lvl?lvl*.5+raw*.5:lvl*.85+raw*.15;
+    fill.style.width=lvl.toFixed(1)+'%';
+    const L=v.lim[v.stage],isOver=lvl>L;meter.classList.toggle('over',isOver);
+    const quiet=Date.now()<sfxUntil||(typeof music!=='undefined'&&music.isOn&&music.isOn());
+    over=isOver&&!quiet?over+50:Math.max(0,over-100);
+    if(over>=500&&Date.now()-lastWarn>3500){over=0;warn()}
+  }
+  function warn(){
+    lastWarn=Date.now();const v=V(),st=STAGES[v.stage];
+    $('vl-warn-sub').textContent=`지금은 ${v.stage}단계 · ${st.name} ${st.emo}`;
+    warnEl.hidden=false;warnEl.style.animation='none';void warnEl.offsetWidth;warnEl.style.animation='';
+    try{vlBeep()}catch(e){}
+    clearTimeout(hideT);hideT=setTimeout(()=>{warnEl.hidden=true},2600);
+  }
+  micBtn.addEventListener('click',()=>{if(stream){micOff();msg('마이크를 껐어요.')}else{try{ensureAudio()}catch(e){}micOn(false)}});
+  document.addEventListener('pointerdown',()=>{if(mctx&&mctx.state!=='running')mctx.resume().then(()=>msg('목소리를 듣고 있어요. 막대가 검은 선(여기까지)을 넘으면 알려 줘요.'),()=>{})},true);
+  $('vl-btn').addEventListener('click',()=>{pop.hidden=!pop.hidden;if(!pop.hidden){popFront(pop);render()}});
+  $('vl-x').addEventListener('click',()=>{pop.hidden=true});
+  /* 창이 닫히면(게시판에서 빼도) 마이크도 꺼요 */
+  new MutationObserver(()=>{if(pop.hidden&&stream){micOff(true);warnEl.hidden=true}else if(!pop.hidden&&!stream&&V().on&&pop.classList.contains('docked'))micOn(true)}).observe(pop,{attributes:true,attributeFilter:['hidden']});
+  render();
+  /* 지난번에 켜 두었고 이미 허락받은 마이크라면 다시 켜요 */
+  setTimeout(async()=>{
+    try{if(!V().on||pop.hidden)return;
+      const q=navigator.permissions&&await navigator.permissions.query({name:'microphone'});
+      if(q&&q.state==='granted')micOn(true)}catch(e){}
+  },1200);
+})();
+
 /* ===== 게시판 설정: 요소 고르기 · 옮기기 · 크기 바꾸기 · 저장 ===== */
 (function(){
   const board=$('board'),bar=$('ed-bar');
   const TOOLS=[['clean','clean-btn','청소 시간','#dcf6ec'],['timer','timer-btn','타이머','#fff0de'],['notice','notice-btn','알림장','#e2f1fc'],['qr','qr-btn','QR코드','#efe8ff'],
-    ['km','km-btn','반성','#ffe3e3'],['pk','pk-btn','학생 뽑기','#e6fadc'],['st','st-btn','자리 배치','#e2f1fc'],['sv','sv-btn','자리 뽑기','#fff7cf'],['at','at-btn','출결 체크','#dff5f2'],['pt','pt-btn','인내심','#e2f1fc']];
+    ['km','km-btn','반성','#ffe3e3'],['pk','pk-btn','학생 뽑기','#e6fadc'],['st','st-btn','자리 배치','#e2f1fc'],['sv','sv-btn','자리 뽑기','#fff7cf'],['at','at-btn','출결 체크','#dff5f2'],['pt','pt-btn','인내심','#e2f1fc'],['vl','vl-btn','목소리 단계','#fff1d6']];
   const MAIN=[['clock','clock','시계'],['plan','w-plan','시간표'],['praise','w-praise','칭찬 게시판'],['notice','w-notice','안내사항(칠판)']];
   /* 기본 배치 = 지금까지의 모양 (보드 안에서 % 위치) */
   const DEFAULT=[{w:'clock',x:0,y:1.5,ww:60.6,hh:52},{w:'plan',x:0,y:57,ww:60.6,hh:43},{w:'praise',x:61.8,y:1.5,ww:38.2,hh:47},{w:'notice',x:61.8,y:52,ww:38.2,hh:48}];
@@ -2154,7 +2330,7 @@ function fanfare(){if(!soundOn||!actx||actx.state!=='running'||!master)return;co
     sec.classList.add('has-dock');board.appendChild(sec);dock(k,sec);return sec;
   }
   /* 도구 창을 게시판 칸 안에 그대로 붙여요 (버튼을 한 번 더 누를 필요 없이 바로 사용) */
-  const POPS={clean:'clean-pop',timer:'timer-pop',notice:'notice-pop',qr:'qr-pop',km:'km-pop',pk:'pk-pop',st:'st-pop',sv:'sv',at:'at-pop',pt:'pt-pop'};
+  const POPS={clean:'clean-pop',timer:'timer-pop',notice:'notice-pop',qr:'qr-pop',km:'km-pop',pk:'pk-pop',st:'st-pop',sv:'sv',at:'at-pop',pt:'pt-pop',vl:'vl-pop'};
   const ZOOMED={clean:1,timer:1};
   const watch=new MutationObserver(ms=>ms.forEach(m=>{const el=m.target;if(el.classList.contains('docked')&&el.hidden)el.hidden=false}));
   const fits=new Map();
@@ -2303,7 +2479,7 @@ function fanfare(){if(!soundOn||!actx||actx.state!=='running'||!master)return;co
 (function(){
   if(!S.popSize||typeof S.popSize!=='object')S.popSize={};
   /* 청소·타이머 창은 글씨까지 같이 커지고, 나머지 창은 창 크기만 바뀌어요 */
-  const LIST=[['clean-pop','zoom'],['timer-pop','zoom'],['qr-pop','box'],['km-pop','box'],['pk-pop','box'],['st-pop','box'],['at-pop','box'],['pt-pop','box']];
+  const LIST=[['clean-pop','zoom'],['timer-pop','zoom'],['qr-pop','box'],['km-pop','box'],['pk-pop','box'],['st-pop','box'],['at-pop','box'],['pt-pop','box'],['vl-pop','box']];
   LIST.forEach(([id,kind])=>{
     const pop=$(id);if(!pop)return;
     const g=document.createElement('div');g.className='pop-grip';g.title='끌어서 창 크기 바꾸기 (두 번 누르면 처음 크기)';g.setAttribute('aria-hidden','true');pop.appendChild(g);
@@ -2481,6 +2657,7 @@ const music=(function(){
     bus.connect(lp).connect(sbus('music'));step=0;next=actx.currentTime+.08;sched();iv=setInterval(sched,80);
   }
   return{
+    isOn(){return want},
     start(){want=true;go()},
     stop(){want=false;if(!iv)return;clearInterval(iv);iv=null;const b=bus;
       try{b.gain.setTargetAtTime(0,actx.currentTime,.05);setTimeout(()=>b.disconnect(),500)}catch(e){}}
@@ -2533,12 +2710,13 @@ if(soundOn)ensureAudio();else updateBtn();
 
 /* ----- 소리별 크기 (각 소리 → 소리별 통로 → 전체 크기 → 스피커) ----- */
 if(!S.vols||typeof S.vols!=='object')S.vols={};
-const SND=[['chime','예비종'],['tick','째깍 소리'],['music','청소 음악'],['beep','끝 신호 (삐삐삐)'],['siren','사이렌'],['cnt','수업 10초 전 삐-'],['fx','뽑기 효과음']];
+const SND=[['chime','예비종'],['tick','째깍 소리'],['music','청소 음악'],['beep','끝 신호 (삐삐삐)'],['siren','사이렌'],['cnt','수업 10초 전 삐-'],['vl','목소리 경고 (삐빅)'],['fx','뽑기 효과음']];
 SND.forEach(([k])=>{if(S.vols[k]==null)S.vols[k]=70});
 const sbuses={};
 const catGain=k=>Math.pow(S.vols[k]/70,1.6);
 function sbus(k){
   if(!actx||!master)return master;
+  if(k!=='tick')sfxUntil=Date.now()+1500;
   if(!sbuses[k]){const g=actx.createGain();g.gain.value=catGain(k);g.connect(master);sbuses[k]=g}
   return sbuses[k];
 }
@@ -2565,7 +2743,7 @@ function sbus(k){
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)set(false)});
   const play={chime:()=>chime(),tick:()=>{const k='pv'+Date.now();tickTock(k);setTimeout(()=>tickTock(k+'b'),1000)},
     music:()=>{if($('clean-btn').classList.contains('running'))return;music.start();setTimeout(()=>{if(!$('clean-btn').classList.contains('running'))music.stop()},4000)},
-    beep:()=>beep(),siren:()=>siren(),cnt:()=>{const k='pv'+Date.now();[0,1,2].forEach(i=>setTimeout(()=>cntBeep(k+i),i*1000));setTimeout(cntDing,3000)},fx:()=>fanfare()};
+    beep:()=>beep(),siren:()=>siren(),vl:()=>vlBeep(),cnt:()=>{const k='pv'+Date.now();[0,1,2].forEach(i=>setTimeout(()=>cntBeep(k+i),i*1000));setTimeout(cntDing,3000)},fx:()=>fanfare()};
   panel.querySelector('.snd-rows').innerHTML=SND.map(([k,l])=>`<div class="snd-row"><span class="snd-l">${l}</span><input type="range" min="0" max="100" step="5" id="snd-${k}" aria-label="${l} 크기" value="${S.vols[k]}"><span class="snd-v" id="snd-v-${k}">${S.vols[k]}</span><button type="button" class="snd-try" data-k="${k}" aria-label="${l} 들어보기">▶ 들어보기</button></div>`).join('');
   SND.forEach(([k])=>{const r=$('snd-'+k);
     r.addEventListener('input',()=>{S.vols[k]=+r.value;$('snd-v-'+k).textContent=r.value;if(sbuses[k])sbuses[k].gain.setTargetAtTime(catGain(k),actx.currentTime,.03)});
