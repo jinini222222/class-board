@@ -3198,7 +3198,8 @@ function tick(){
       const k=now.toDateString()+next.id;if(lastWarnKey!==k){lastWarnKey=k;if(left>=45)chime()}
       if(left>0&&left<=10){last10=true;cntBeep(k+':'+left)}
     }
-    else if(cur&&cur.kind==='break'&&next){state='화장실 다녀오기<br>물 마시기';sub=`쉬는 시간 · ${next.name}까지 <span class="left">${fmtLeft(left)}</span>`;if(left>61)tickTock('bk'+(t+1),Math.floor(Date.now()/1000)*1000+1000)}
+    /* 쉬는 시간 칸이 따로 없어도, 교시와 교시 사이 빈 시간은 쉬는 시간으로 봐요 */
+    else if(next&&((cur&&cur.kind==='break')||(!cur&&t>=classes[0].a))){state='화장실 다녀오기<br>물 마시기';sub=`쉬는 시간 · ${next.name}까지 <span class="left">${fmtLeft(left)}</span>`;if(left>61)tickTock('bk'+(t+1),Math.floor(Date.now()/1000)*1000+1000)}
     else if(cur&&cur.kind==='lunch'){state='점심 시간';sub=next?`${next.name}까지 <span class="left">${fmtLeft(left)}</span>`:'맛있게 먹어요'}
     else if(next){state=t<classes[0].a?'아침 시간<span class="state-add">조용히 수업을 준비해요</span>':'잠깐 쉬어요';sub=`${next.name}까지 <span class="left">${fmtLeft(left)}</span>`}
     else{state='오늘 수업 끝!';sub='모두 수고했어요'}
