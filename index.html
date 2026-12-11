@@ -182,6 +182,11 @@ body.peek .peek-tag{display:inline-block;position:absolute;top:-12px;right:14px;
 .cp-time{font-family:var(--f-display);font-size:clamp(96px,18vh,165px);line-height:1;font-variant-numeric:tabular-nums}
 .cp-bar{width:100%;height:20px;border-radius:999px;background:var(--mint-l);overflow:hidden}
 .cp-bar i{display:block;height:100%;background:var(--mint);border-radius:inherit;transition:width .25s linear}
+.spd{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-family:var(--f-display);font-size:22px;color:var(--soft)}
+.spd button{border:2px solid var(--line);background:var(--paper);border-radius:999px;padding:4px 16px;cursor:pointer;font-family:var(--f-display);font-size:22px;color:var(--ink)}
+.spd button[aria-pressed="true"]{border-color:#ff9f43;background:#fff2e3;box-shadow:0 3px 0 #ff9f43}
+.fast .cp-time,.fast .tm-show{position:relative}
+.fast .spd span{color:#e8731c}
 .cp-pixel{font-family:'Press Start 2P','Courier New',monospace;font-size:clamp(56px,10vh,92px);letter-spacing:.04em;color:#2b2540;text-shadow:5px 5px 0 #a7e3cf;padding-top:6px}
 .cp-game-wrap{width:100%;display:flex;flex-direction:column;gap:0;border:4px solid #2b2540;background:#2b2540;box-shadow:0 5px 0 rgba(43,37,64,.35)}
 #cp-game{display:block;width:100%;height:auto;aspect-ratio:4/1;image-rendering:pixelated;image-rendering:crisp-edges}
@@ -1092,6 +1097,7 @@ body.hurry-clean #cp-time,body.hurry-timer #t-time{color:#e8203d;animation:hurry
       </svg>
       <div class="cp-time" id="t-time">5:00</div>
     </div>
+<div class="spd" id="t-spd" role="group" aria-label="빨리 감기"><span>⏩ 빨리 감기</span><button type="button" data-s="1" aria-pressed="true">1배</button><button type="button" data-s="1.5" aria-pressed="false">1.5배</button><button type="button" data-s="2" aria-pressed="false">2배</button></div>
     <div class="cp-row"><button class="cp-go" id="t-pause" type="button">잠깐 멈춤</button><button class="cp-go ghost" id="t-reset" type="button">다시 맞추기</button><button class="cp-go t-stop" id="t-stop" type="button">■ 끝내기</button></div>
   </div>
   <div class="cp-body" id="t-done" hidden>
@@ -1115,6 +1121,7 @@ body.hurry-clean #cp-time,body.hurry-timer #t-time{color:#e8203d;animation:hurry
     <div class="cp-game-wrap"><canvas id="cp-game" width="200" height="50" role="img" aria-label="청소 정글을 헤쳐 나가는 도트 게임 그림"></canvas>
       <div class="cp-hud"><span id="cp-stage">STAGE 1 · 청소 정글</span><span id="cp-hud">★ 0 / 0</span></div></div>
     <div class="cp-bar" hidden><i id="cp-bar"></i></div>
+<div class="spd" id="cp-spd" role="group" aria-label="빨리 감기"><span>⏩ 빨리 감기</span><button type="button" data-s="1" aria-pressed="true">1배</button><button type="button" data-s="1.5" aria-pressed="false">1.5배</button><button type="button" data-s="2" aria-pressed="false">2배</button></div>
     <div class="cp-row"><button class="cp-go" id="cp-pause" type="button">잠깐 멈춤</button><button class="cp-go ghost" id="cp-reset" type="button">다시 맞추기</button></div>
   </div>
   <div class="cp-body" id="cp-done" hidden>
@@ -1440,13 +1447,13 @@ $('note-clear').addEventListener('click',()=>{
 /* ----- 청소 시간 타이머 ----- */
 (function(){
   const pop=$('clean-pop'),mi=$('c-min'),se=$('c-sec'),lbl=$('clean-lbl'),btn=$('clean-btn');
-  let end=0,total=0,left=0,iv=null,paused=false;
+  let end=0,total=0,left=0,iv=null,paused=false,spd=1;
   if(S.cleanMin!=null){mi.value=S.cleanMin;se.value=String(S.cleanSec||0).padStart(2,'0')}
   const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
   const view=v=>{['setup','run','done'].forEach(k=>$('cp-'+k).hidden=k!==v);pop.classList.toggle('done',v==='done')};
   const idle=()=>{clearInterval(iv);iv=null;music.stop();hurry('clean',false);btn.classList.remove('running');lbl.textContent='청소 시간'};
   function step(){
-    const s=Math.max(0,Math.ceil((end-Date.now())/1000));
+    const s=Math.max(0,Math.ceil((end-Date.now())*spd/1000));
     $('cp-time').textContent=fmt(s);lbl.textContent='청소 '+fmt(s);hurry('clean',s>0&&s<=10);
     $('cp-bar').style.width=(total?s/total*100:0)+'%';
     if(s<=0){idle();view('done');pop.hidden=false;popFront(pop);beep()}
@@ -1461,13 +1468,20 @@ $('note-clear').addEventListener('click',()=>{
     const m=Math.max(0,parseInt(mi.value,10)||0),s=Math.min(59,Math.max(0,parseInt(se.value,10)||0));
     total=m*60+s;if(total<=0){mi.focus();return}
     S.cleanMin=m;S.cleanSec=s;save();se.value=String(s).padStart(2,'0');
-    end=Date.now()+total*1000;try{JG.setup()}catch(e){}run();
+    end=Date.now()+total*1000;cSpd(1);try{JG.setup()}catch(e){}run();
   });
   $('cp-pause').addEventListener('click',()=>{
-    if(paused){end=Date.now()+left;run();return}
-    left=end-Date.now();clearInterval(iv);iv=null;paused=true;music.stop();hurry('clean',false);$('cp-pause').textContent='다시 시작';
+    if(paused){end=Date.now()+left/spd;run();return}
+    left=(end-Date.now())*spd;clearInterval(iv);iv=null;paused=true;music.stop();hurry('clean',false);$('cp-pause').textContent='다시 시작';
   });
   $('cp-reset').addEventListener('click',()=>{paused=false;idle();view('setup')});
+  /* 빨리 감기 */
+  function cSpd(v){
+    if(!paused&&iv){const rest=(end-Date.now())*spd;spd=v;end=Date.now()+rest/spd}else spd=v;
+    $('cp-spd').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.s===spd)));pop.classList.toggle('fast',spd>1);
+    if(iv)step();
+  }
+  $('cp-spd').addEventListener('click',e=>{const b=e.target.closest('button');if(b)cSpd(+b.dataset.s)});
   /* ===== 청소 게임 (도트 게임) =====
      타이머가 흐르는 만큼 주인공이 왼쪽→오른쪽으로 가며 더러운 곳을 치워요.
      지나간 자리는 깨끗한 세상으로 바뀌어요. 청소를 시작할 때마다 테마 5개 중 하나가 무작위로 나와요. */
@@ -1634,7 +1648,7 @@ $('note-clear').addEventListener('click',()=>{
   function loop(now){
     raf=0;
     if(pop.hidden||$('cp-run').hidden)return;
-    const p=total?Math.min(1,Math.max(0,1-(paused?left:(end-Date.now()))/(total*1000))):0;
+    const p=total?Math.min(1,Math.max(0,1-(paused?left:(end-Date.now())*spd)/(total*1000))):0;
     try{JG.frame(p,!paused,now)}catch(e){}
     raf=requestAnimationFrame(loop);
   }
@@ -1698,7 +1712,7 @@ $('note-clear').addEventListener('click',()=>{
 /* ----- 만능 타이머 (모래시계) ----- */
 (function(){
   const pop=$('timer-pop'),mi=$('t-min'),se=$('t-sec'),lbl=$('timer-lbl'),btn=$('timer-btn'),hgEl=$('hg');
-  let end=0,total=0,left=0,iv=null,paused=false,Z=300;
+  let end=0,total=0,left=0,iv=null,paused=false,Z=300,spd=1;
   const bump=()=>popFront(pop);
   pop.addEventListener('pointerdown',bump);
   if(S.tmMin!=null){mi.value=S.tmMin;se.value=String(S.tmSec||0).padStart(2,'0')}
@@ -1713,15 +1727,22 @@ $('note-clear').addEventListener('click',()=>{
     $('hg-stream').setAttribute('y2',yb);$('hg-stream').style.display=frac>0?'':'none';
   }
   function step(){
-    const ms=Math.max(0,end-Date.now()),s=Math.ceil(ms/1000);
+    const ms=Math.max(0,(end-Date.now())*spd),s=Math.ceil(ms/1000);
     $('t-time').textContent=fmt(s);lbl.textContent='타이머 '+fmt(s);hurry('timer',ms>0&&s<=10);
-    /* 타이머가 도는 동안 째깍째깍: 다음 초의 소리를 미리 정확한 시각에 예약해요 */
-    if(ms>1000)tickTock('tm'+(s-1)+':'+end,end-(s-1)*1000);
+    /* 타이머가 도는 동안 째깍째깍: 다음 초의 소리를 미리 정확한 시각에 예약해요 (빨리 감기면 박자도 빨라져요) */
+    if(ms>1000)tickTock('tm'+(s-1)+':'+end,end-(s-1)*1000/spd,.5/spd);
     sand(total?ms/(total*1000):0);
     if(ms<=0){idle();view('done');pop.hidden=false;popFront(pop);beep()}
   }
   function run(){tickCancel();if(end-Date.now()>50)tickTock('tm-start:'+end,Date.now());paused=false;hgEl.classList.remove('paused');$('t-pause').textContent='잠깐 멈춤';view('run');btn.classList.add('running');clearInterval(iv);iv=setInterval(step,200);step()}
-  function start(){end=Date.now()+total*1000;run()}
+  /* 빨리 감기: 남은 시간을 1.5배·2배 빠르게 흘려보내요 */
+  function setSpd(v){
+    if(!paused&&iv){const rest=(end-Date.now())*spd;spd=v;end=Date.now()+rest/spd;tickCancel()}else spd=v;
+    $('t-spd').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.s===spd)));pop.classList.toggle('fast',spd>1);
+    if(iv)step();
+  }
+  $('t-spd').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSpd(+b.dataset.s)});
+  function start(){spd=1;setSpd(1);end=Date.now()+total*1000;run()}
   btn.addEventListener('click',()=>{pop.hidden=!pop.hidden;if(!pop.hidden){bump();if(!iv&&!paused&&$('t-done').hidden){view('setup');mi.select()}}});
   $('tp-x').addEventListener('click',()=>{pop.hidden=true;if(!$('t-done').hidden)view('setup')});
   $('t-ok').addEventListener('click',()=>{pop.hidden=true;view('setup')});
@@ -1734,8 +1755,8 @@ $('note-clear').addEventListener('click',()=>{
     S.tmMin=m;S.tmSec=s;save();se.value=String(s).padStart(2,'0');start();
   });
   $('t-pause').addEventListener('click',()=>{
-    if(paused){end=Date.now()+left;run();return}
-    left=end-Date.now();clearInterval(iv);iv=null;tickCancel();paused=true;hurry('timer',false);hgEl.classList.add('paused');$('t-pause').textContent='다시 시작';
+    if(paused){end=Date.now()+left/spd;run();return}
+    left=(end-Date.now())*spd;clearInterval(iv);iv=null;tickCancel();paused=true;hurry('timer',false);hgEl.classList.add('paused');$('t-pause').textContent='다시 시작';
   });
   $('t-reset').addEventListener('click',()=>{paused=false;idle();view('setup')});
   /* 중간에 끝내기: 타이머를 멈추고 창을 닫아요 (게시판에 붙여 둔 타이머는 처음 화면으로) */
@@ -2993,7 +3014,7 @@ let lastTickT=-1,tickBuf=null;
 /* wallMs: 이 '째깍'이 울려야 할 정확한 시각(Date.now 기준). 미리 예약해서 박자가 밀리지 않게 해요 */
 let tickNodes=[];const tickKeys=[];
 function tickCancel(){tickNodes.forEach(n=>{try{n.stop()}catch(e){}});tickNodes=[]}
-function tickTock(t,wallMs){
+function tickTock(t,wallMs,half){
   if(tickKeys.includes(t)||!soundOn||!actx||actx.state!=='running'||!master)return;
   tickKeys.push(t);if(tickKeys.length>12)tickKeys.shift();
   const now=actx.currentTime;tickNodes=tickNodes.filter(n=>n._end>now);
@@ -3010,7 +3031,7 @@ function tickTock(t,wallMs){
   };
   let at=now+.01;
   if(wallMs!=null){at=now+(wallMs-Date.now())/1000;if(at<now+.005)at=now+.005}
-  one(at,true);one(at+.5,false);
+  one(at,true);one(at+(half||.5),false);
 }
 
 /* 수업 10초 전: 1초마다 '삐-' 한 번 */
